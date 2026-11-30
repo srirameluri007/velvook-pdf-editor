@@ -65,6 +65,7 @@ button,[role=button],select,input,textarea,label.filebtn{min-height:38px}button{
 .drop{border:2px dashed #b9b2a3;border-radius:16px;padding:28px;text-align:center;background:var(--surface)}
 .drop h3{font-size:22px;text-transform:none;letter-spacing:0;color:var(--ink)}.drop p{color:var(--muted);line-height:1.5}
 .viewerWrap{display:none}.viewerHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.downloadBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:16px 0 6px;padding:14px;border:1px dashed var(--line);border-radius:14px;background:var(--surface)}.downloadBar .btn{padding:12px 22px;font-size:16px}.tool.dl{background:var(--accent);color:#fff}.tool.dl span{font-size:16px}
 .pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .canvasShell{position:relative;margin:0 auto;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.18);line-height:0;width:fit-content;max-width:100%}
 #pdfCanvas{display:block;max-width:100%;height:auto}
@@ -95,6 +96,7 @@ button,[role=button],select,input,textarea,label.filebtn{min-height:38px}button{
 #sigPad{width:100%;height:220px;border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#12233f;color:#fff;padding:11px 16px;border-radius:999px;z-index:80;display:none;max-width:92vw;text-align:center;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 footer{max-width:1220px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:13px;line-height:1.6}
+.footNav{display:flex;gap:20px;flex-wrap:wrap;font-size:15px;font-weight:700;margin-bottom:16px}.footNav a{color:var(--ink);text-decoration:none}footer h3{color:var(--ink);font-size:16px;margin:20px 0 6px}footer section p{margin:0 0 8px}footer section a{color:var(--ink)}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.thumbs{flex-direction:row;max-height:none;overflow-x:auto}.thumb{min-width:96px}.grid{grid-template-columns:1fr}.stage{min-height:0}.hero h1{font-size:32px}}
 </style>
 </head>
@@ -143,6 +145,7 @@ footer{max-width:1220px;margin:0 auto;padding:0 18px 30px;color:var(--muted);fon
   <button class="tool" data-tool="whiteout"><span>⬜</span> Whiteout</button>
   <button class="tool" id="addImageTool"><span>🖼</span> Add Image</button>
   <button class="tool" id="addDateTool"><span>📅</span> Add Date</button>
+  <button class="tool dl" id="downloadBtnTool"><span>⬇</span> Download PDF</button>
 </nav>
 <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
 
@@ -167,12 +170,14 @@ footer{max-width:1220px;margin:0 auto;padding:0 18px 30px;color:var(--muted);fon
     <div class="viewerWrap" id="viewerWrap">
       <div class="viewerHead">
         <strong id="fileMeta">—</strong>
+        <button class="btn primary" id="downloadBtnTop">⬇ Download PDF</button>
         <div class="pager">
           <button class="btn small" id="prevBtn">← Prev</button><span id="pageLabel">Page 1 / 1</span><button class="btn small" id="nextBtn">Next →</button>
           <select id="zoomSel" aria-label="Zoom"><option value="fit">Fit width</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
         </div>
       </div>
       <div style="overflow:auto;text-align:center"><div class="canvasShell" id="canvasShell"><canvas id="pdfCanvas"></canvas><canvas id="drawCanvas"></canvas><div id="overlay"></div></div></div>
+      <div class="downloadBar"><button class="btn primary" id="downloadBtnBottom">⬇ Download PDF</button><span class="hint">Saves with the same file name — no sign-up, no watermark.</span></div>
       <p class="hint" style="margin-top:12px">Tip: <strong>Add Text</strong> — click anywhere on the page; pick from 18 fonts (plus Bold / Italic) in Properties, or set a default font on the right. <strong>Edit Text</strong> — click a line of existing text: its font, weight, style and size are detected from the PDF and matched automatically, then it is covered &amp; replaced. <strong>Draw / Highlight / Rectangle / Whiteout</strong> — drag on the page. Select an item to move it, then delete it from the panel on the right.</p>
     </div>
   </main>
@@ -251,7 +256,13 @@ footer{max-width:1220px;margin:0 auto;padding:0 18px 30px;color:var(--muted);fon
   <p>People searching <em>free pdf editor</em>, <em>pdf edit</em>, <em>edit pdf free</em> and <em>pdf editor free</em> need the same thing: open a PDF, fix the text, sign it and download it fast. Velvook does that in one page — <strong>edit PDF</strong>, <strong>sign PDF</strong>, <strong>merge PDF</strong>, <strong>split PDF</strong>, <strong>Word to PDF</strong> and <strong>PDF to Word</strong> — without uploading your file to a server. Bookmark <a href="https://pdf.velvook.com/">pdf.velvook.com</a> as your free PDF editor.</p>
 </section>
 
-<footer>Velvook Free PDF Editor — pdf.velvook.com — Free PDF editor &amp; PDF edit online free. Files never leave your device — all editing and conversion happens in this browser tab using open-source libraries (PDF-Lib, PDF.js, Mammoth, jsPDF, docx). Font detection reads the font names embedded in your PDF and matches each edited line to the closest of the editor's 18 families, with its weight, style and size; fonts that aren't embedded by name (common in scans) fall back to Helvetica, and any font can be changed in Properties. “Edit text” covers the original line and places your replacement over it, which is how browser-based editors handle PDFs, since PDFs don't store editable paragraphs like Word does. PDF → Word extracts text into an editable document; complex layouts, scanned images and tables may not survive that conversion exactly.</footer>
+<footer>
+  <nav class="footNav" aria-label="Footer"><a href="#about">About</a><a href="#privacy">Privacy Policy</a><a href="#contact">Contact</a></nav>
+  <section id="about"><h3>About Velvook PDF Editor</h3><p>Velvook's free PDF editor lets you edit PDF text, sign PDFs, annotate, merge, split and convert PDFs — Word to PDF, PDF to Word, images to PDF, PDF to images, and text extraction — entirely in your browser. No sign-up, no watermark, no upload. Made by Velvook — <a href="https://velvook.com/">velvook.com</a>.</p><p>Files never leave your device — all editing and conversion happens in this browser tab using open-source libraries (PDF-Lib, PDF.js, Mammoth, jsPDF, docx). Font detection reads the font names embedded in your PDF and matches each edited line to the closest of the editor's 18 families, with its weight, style and size; fonts that aren't embedded by name (common in scans) fall back to Helvetica, and any font can be changed in Properties. “Edit text” covers the original line and places your replacement over it, which is how browser-based editors handle PDFs, since PDFs don't store editable paragraphs like Word does. PDF → Word extracts text into an editable document; complex layouts, scanned images and tables may not survive that conversion exactly.</p></section>
+  <section id="privacy"><h3>Privacy Policy</h3><p>Last updated: November 30, 2026.</p><p><strong>Your files stay yours.</strong> This editor does not upload, store or share your PDFs. Every tool runs locally in your browser tab, and we do not ask you to create an account or give us your files.</p><p><strong>What we collect.</strong> We do not collect personal information from this site. The site is hosted on GitHub Pages, and Google Search Console and Bing Webmaster Tools may collect standard technical data (such as which pages were visited) to help us understand usage. We do not run analytics that identify you.</p><p><strong>Advertising.</strong> This site shows ads served by Google AdSense. Google and its partners use cookies to serve ads based on your visits to this site and other sites. You can opt out of personalised advertising at <a href="https://adssettings.google.com/">adssettings.google.com</a>.</p><p><strong>Contact.</strong> If you email us, we use your email address only to reply to you.</p></section>
+  <section id="contact"><h3>Contact</h3><p>Questions, bugs or feature requests: email <a href="mailto:sriram@velvook.com">sriram@velvook.com</a>.</p></section>
+  <p>Velvook Free PDF Editor — pdf.velvook.com — Free PDF editor &amp; PDF edit online free.</p>
+</footer>
 
 <!-- Signature modal -->
 <div class="modal" id="sigModal"><div class="modalBox">
@@ -513,6 +524,8 @@ async function buildExportedPdf(){const doc=await PDFDocument.load(pdfBytes);
   }}
  return doc}
 $('downloadBtn').onclick=async()=>{if(!pdfBytes){toast('Open a PDF first');return}if(!window.PDFLib){toast('The PDF library did not load — check your internet connection, reload this page, then tap Download again.',7000);return}try{toast('Building your PDF…');const doc=await buildExportedPdf();const b=await doc.save();const outName=/\.pdf$/i.test(fileName)?fileName:fileName+'.pdf';download(new Blob([b],{type:'application/pdf'}),outName);toast('Downloading '+outName+' — same name as your uploaded file')}catch(e){console.error('Export failed',e);toast('Download failed: '+(e&&e.message?e.message:e)+' — try reloading the page and downloading again.',7000)}};
+// Download buttons next to the PDF reuse the main download action.
+['downloadBtnTop','downloadBtnBottom','downloadBtnTool'].forEach(id=>{const b=$(id);if(b)b.onclick=()=>$('downloadBtn').click()});
 // ---------- Watermark & page numbers ----------
 $('wmBtn').onclick=async()=>{if(!pdfBytes){toast('Open a PDF first');return}const txt=$('wmText').value.trim()||'CONFIDENTIAL';const d=await PDFDocument.load(pdfBytes);const f=await d.embedFont(StandardFonts.HelveticaBold);d.getPages().forEach(p=>{const{w,h}=p.getSize();p.drawText(txt,{x:w/2-f.widthOfTextAtSize(txt,42)/2,y:h/2,size:42,font:f,color:rgb(.85,.2,.18),opacity:.16,rotate:degrees(35)})});download(new Blob([await d.save()],{type:'application/pdf'}),fileName.replace(/\.pdf$/i,'')+'-watermarked.pdf');toast('Watermarked PDF downloaded')};
 $('pageNumBtn').onclick=async()=>{if(!pdfBytes){toast('Open a PDF first');return}const d=await PDFDocument.load(pdfBytes);const f=await d.embedFont(StandardFonts.Helvetica);const n=d.getPageCount();d.getPages().forEach((p,i)=>{const{w}=p.getSize();const t='Page '+(i+1)+' of '+n;p.drawText(t,{x:w/2-f.widthOfTextAtSize(t,10)/2,y:22,size:10,font:f,color:rgb(.35,.35,.35)})});download(new Blob([await d.save()],{type:'application/pdf'}),fileName.replace(/\.pdf$/i,'')+'-numbered.pdf');toast('Page numbers added')};
